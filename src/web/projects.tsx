@@ -14,7 +14,7 @@ export function ProjectRows({ projects }: { projects: Project[] }) {
       {projects.map((project) => (
         <li key={project.id}>
           <a href={link("/projects/" + project.id)}>{project.name}</a>
-          <span className="task-meta">{projectStates[project.state]}</span>
+          <span className="project-state">{projectStates[project.state]}</span>
           {project.progressNote && (
             <p className="project-note">{project.progressNote}</p>
           )}
@@ -60,11 +60,13 @@ function Projects() {
     void load();
   }, []);
   return (
-    <section className="panel">
-      <h1>项目</h1>
-      <a className="action-link" href={link("/projects/new")}>
-        新建项目
-      </a>
+    <section className="panel collection-page project-collection">
+      <header className="page-heading">
+        <h1>项目</h1>
+        <a className="action-link primary-link" href={link("/projects/new")}>
+          新建项目
+        </a>
+      </header>
       {error ? (
         <p role="alert">
           无法读取项目。 <button onClick={() => void load()}>重试读取</button>

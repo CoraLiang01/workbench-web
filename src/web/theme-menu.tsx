@@ -3,12 +3,10 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { staticBuild } from "./routing";
 
 const themes = {
-  mint: "浅芽绿",
+  mint: "青竹绿",
   cream: "奶油黄",
-  peach: "蜜桃粉",
-  sky: "晴空蓝",
-  berry: "莓果红",
-  pine: "墨松绿",
+  peach: "海棠粉",
+  sky: "雾蓝",
 } as const;
 
 type Theme = keyof typeof themes;
@@ -26,7 +24,7 @@ function preferredTheme(): Theme {
   } catch {
     // Keep the picker usable in browsers with storage disabled.
   }
-  return staticBuild ? "sky" : "pine";
+  return "sky";
 }
 
 export function ThemeMenu() {

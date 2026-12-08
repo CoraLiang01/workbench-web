@@ -130,28 +130,6 @@
   --header-detail: #abe8f1;
 }
 
-:root[data-theme="berry"] {
-  --canvas: #fbeee6;
-  --surface: #fffcf8;
-  --text: #412a28;
-  --muted: #6a504c;
-  --accent: #a13742;
-  --masthead: #762f34;
-  --detail: #f4a57e;
-  --detail-text: #8a3e37;
-  --divider: #edcec6;
-  --control-border: #9b7069;
-  --glow: #fff7ec;
-  --date-tint: #f8ddd2;
-  --sidebar: #fff3eb;
-  --weekday: #fbe5db;
-  --count-tint: #f8ddd2;
-  --selected: #f7dcd3;
-  --header-ink: #fff0f3;
-  --header-strong: #fff9ee;
-  --header-detail: #ffbdba;
-}
-
 * {
   box-sizing: border-box;
 }
@@ -829,12 +807,6 @@ p[role="status"]:empty {
 }
 .theme-swatch[data-color="sky"] {
   background: linear-gradient(135deg, #d9edf9 50%, #2866b1 50%);
-}
-.theme-swatch[data-color="berry"] {
-  background: linear-gradient(135deg, #f8ddd2 50%, #a13742 50%);
-}
-.theme-swatch[data-color="pine"] {
-  background: linear-gradient(135deg, #ece1cd 50%, #254c3d 50%);
 }
 @media (max-width: 380px) {
   .header-row {

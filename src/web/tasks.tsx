@@ -128,11 +128,16 @@ function TaskList() {
   }
 
   return (
-    <section className="panel">
-      <h1>任务</h1>
-      <a className="action-link" href={link("/tasks/new?from=" + source)}>
-        新建任务
-      </a>
+    <section className="panel collection-page task-collection">
+      <header className="page-heading">
+        <h1>任务</h1>
+        <a
+          className="action-link primary-link"
+          href={link("/tasks/new?from=" + source)}
+        >
+          新建任务
+        </a>
+      </header>
       <form
         action="/tasks"
         onSubmit={filterRoute}

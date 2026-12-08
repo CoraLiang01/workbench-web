@@ -438,22 +438,21 @@ export function Home() {
           )}
         </section>
         {snapshot && (
-          <aside
-            className="panel home-side"
-            aria-labelledby="deadlines-heading"
-          >
-            <h2 className="icon-heading" id="deadlines-heading">
-              <Flag className="heading-icon" aria-hidden="true" />
-              截止事项
-            </h2>
-            <h3>已过期</h3>
-            {taskList(snapshot.overdueTasks, "暂无已过期事项。")}
-            {more("overdueTasks")}
-            <h3>本周</h3>
-            {taskList(snapshot.weekTasks, "暂无本周截止事项。")}
-            {more("weekTasks")}
+          <aside className="home-side" aria-labelledby="deadlines-heading">
+            <section className="panel deadline-panel">
+              <h2 className="icon-heading" id="deadlines-heading">
+                <Flag className="heading-icon" aria-hidden="true" />
+                截止事项
+              </h2>
+              <h3>已过期</h3>
+              {taskList(snapshot.overdueTasks, "暂无已过期事项。")}
+              {more("overdueTasks")}
+              <h3>本周</h3>
+              {taskList(snapshot.weekTasks, "暂无本周截止事项。")}
+              {more("weekTasks")}
+            </section>
             <section
-              className="home-section"
+              className="panel project-overview"
               aria-labelledby="project-overview"
             >
               <h2 className="icon-heading" id="project-overview">
