@@ -1,0 +1,156 @@
+import { link, staticBuild } from "./routing";
+import { useState } from "react";
+import type { RestorePreview, WorkspaceBackup } from "../shared/contracts";
+import { ApiError, request, write } from "./api";
+
+export function DataPage() {
+  const [candidate, setCandidate] = useState<{
+    backup: WorkspaceBackup;
+    preview: RestorePreview;
+  }>();
+  const [confirmed, setConfirmed] = useState(false);
+  const [pending, setPending] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  async function download() {
+    setPending("正在导出…");
+    setMessage("");
+    setError("");
+    try {
+      const backup = await request<WorkspaceBackup>("/data/export");
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(backup)], { type: "application/json" }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "workbench-backup.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setMessage("已开始下载备份。");
+    } catch {
+      setError("无法导出数据。请重试。");
+    } finally {
+      setPending("");
+    }
+  }
+
+  async function preview(file?: File) {
+    setConfirmed(false);
+    setCandidate(undefined);
+    setMessage("");
+    setError("");
+    if (!file) return;
+    setPending("正在校验文件…");
+    try {
+      if (!staticBuild && file.size > 1_000_000) throw new ApiError(413);
+      const backup: WorkspaceBackup = JSON.parse(await file.text());
+      const result = await write<RestorePreview>(
+        "/data/restore/preview",
+        "POST",
+        { backup },
+      );
+      setCandidate({ backup, preview: result });
+    } catch (cause) {
+      setError(
+        cause instanceof ApiError && cause.status === 413
+          ? "文件超过 1 MB。请选择较小的备份。"
+          : cause instanceof SyntaxError ||
+              (cause instanceof ApiError && cause.status === 422)
+            ? "备份文件无效。请选择从工作台导出的版本 1 文件。"
+            : "无法校验文件。请重新选择后重试。",
+      );
+    } finally {
+      setPending("");
+    }
+  }
+
+  async function restore() {
+    if (!candidate || !confirmed || pending) return;
+    setPending("正在恢复数据…");
+    setMessage("");
+    setError("");
+    try {
+      const result = await write<RestorePreview>("/data/restore", "POST", {
+        backup: candidate.backup,
+        revision: candidate.preview.revision,
+        confirmed,
+      });
+      setMessage(
+        `已恢复 ${result.taskCount} 条任务和 ${result.projectCount} 个项目。`,
+      );
+      setCandidate(undefined);
+      setConfirmed(false);
+    } catch (cause) {
+      setError(
+        cause instanceof ApiError && cause.status === 409
+          ? "预览后工作区已有变化。请重新选择文件并核对预览。"
+          : "无法确认恢复结果。请查看当前工作区，再重新校验文件。",
+      );
+      setCandidate(undefined);
+      setConfirmed(false);
+    } finally {
+      setPending("");
+    }
+  }
+
+  return (
+    <section className="panel">
+      <h1>数据</h1>
+      {staticBuild && (
+        <p>任务和项目保存在当前浏览器。换浏览器或设备前，请先下载备份。</p>
+      )}
+      <section>
+        <h2>导出数据</h2>
+        <button disabled={!!pending} onClick={() => void download()}>
+          下载备份
+        </button>
+      </section>
+      <section className="home-section">
+        <h2>恢复数据</h2>
+        <p>恢复会替换当前任务和项目。请先下载当前备份。</p>
+        <label className="file-field">
+          选择备份文件
+          <input
+            type="file"
+            accept=".json,application/json"
+            disabled={!!pending}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              void preview(file);
+            }}
+          />
+        </label>
+        {!candidate && !pending && !message && <p>尚未选择备份文件。</p>}
+        {candidate && (
+          <div className="home-section">
+            <p>
+              备份版本 {candidate.preview.schemaVersion}，含{" "}
+              {candidate.preview.taskCount} 条任务和{" "}
+              {candidate.preview.projectCount} 个项目。
+            </p>
+            <label className="confirm-restore">
+              <input
+                type="checkbox"
+                checked={confirmed}
+                disabled={!!pending}
+                onChange={(event) => setConfirmed(event.target.checked)}
+              />
+              确认替换工作区中的全部任务和项目
+            </label>
+            <button
+              disabled={!confirmed || !!pending}
+              onClick={() => void restore()}
+            >
+              恢复并替换
+            </button>
+          </div>
+        )}
+      </section>
+      <p role="status">{pending || message}</p>
+      {message.startsWith("已恢复") && <a href={link("/")}>返回首页</a>}
+      {error && <p role="alert">{error}</p>}
+    </section>
+  );
+}
