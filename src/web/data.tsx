@@ -1,11 +1,18 @@
+import { Download, Upload } from "lucide-react";
 import { link, staticBuild } from "./routing";
 import { useState } from "react";
-import type { RestorePreview, WorkspaceBackup } from "../shared/contracts";
+import type {
+  ChronologyBackup,
+  RestorePreview,
+  WorkspaceBackup,
+} from "../shared/contracts";
 import { ApiError, request, write } from "./api";
+
+type Backup = WorkspaceBackup | ChronologyBackup;
 
 export function DataPage() {
   const [candidate, setCandidate] = useState<{
-    backup: WorkspaceBackup;
+    backup: Backup;
     preview: RestorePreview;
   }>();
   const [confirmed, setConfirmed] = useState(false);
@@ -18,7 +25,7 @@ export function DataPage() {
     setMessage("");
     setError("");
     try {
-      const backup = await request<WorkspaceBackup>("/data/export");
+      const backup = await request<Backup>("/data/export");
       const url = URL.createObjectURL(
         new Blob([JSON.stringify(backup)], { type: "application/json" }),
       );
@@ -44,7 +51,7 @@ export function DataPage() {
     setPending("正在校验文件…");
     try {
       if (!staticBuild && file.size > 1_000_000) throw new ApiError(413);
-      const backup: WorkspaceBackup = JSON.parse(await file.text());
+      const backup: Backup = JSON.parse(await file.text());
       const result = await write<RestorePreview>(
         "/data/restore/preview",
         "POST",
@@ -57,7 +64,9 @@ export function DataPage() {
           ? "文件超过 1 MB。请选择较小的备份。"
           : cause instanceof SyntaxError ||
               (cause instanceof ApiError && cause.status === 422)
-            ? "备份文件无效。请选择从工作台导出的版本 1 文件。"
+            ? staticBuild
+              ? "备份文件无效。请选择从工作台导出的版本 1 或版本 2 文件。"
+              : "备份文件无效。请选择从工作台导出的版本 1 文件。"
             : "无法校验文件。请重新选择后重试。",
       );
     } finally {
@@ -76,8 +85,13 @@ export function DataPage() {
         revision: candidate.preview.revision,
         confirmed,
       });
+      const schedule =
+        result.timelineCount || result.eventCount
+          ? `另恢复 ${result.timelineCount ?? 0} 条时间记录和 ${result.eventCount ?? 0} 项日程。`
+          : "";
       setMessage(
-        `已恢复 ${result.taskCount} 条任务和 ${result.projectCount} 个项目。`,
+        `已恢复 ${result.taskCount} 条任务和 ${result.projectCount} 个项目。` +
+          schedule,
       );
       setCandidate(undefined);
       setConfirmed(false);
@@ -98,17 +112,25 @@ export function DataPage() {
     <section className="panel">
       <h1>数据</h1>
       {staticBuild && (
-        <p>任务和项目保存在当前浏览器。换浏览器或设备前，请先下载备份。</p>
+        <p>数据保存在当前浏览器。换浏览器或设备前，请先下载备份。</p>
       )}
       <section>
         <h2>导出数据</h2>
-        <button disabled={!!pending} onClick={() => void download()}>
+        <button
+          className="icon-label"
+          disabled={!!pending}
+          onClick={() => void download()}
+        >
+          <Download className="ui-icon" aria-hidden="true" />
           下载备份
         </button>
       </section>
       <section className="home-section">
         <h2>恢复数据</h2>
-        <p>恢复会替换当前任务和项目。请先下载当前备份。</p>
+        <p>
+          恢复会替换当前{staticBuild ? "工作区的全部数据" : "任务和项目"}
+          。请先下载当前备份。
+        </p>
         <label className="file-field">
           选择备份文件
           <input
@@ -130,6 +152,13 @@ export function DataPage() {
               {candidate.preview.taskCount} 条任务和{" "}
               {candidate.preview.projectCount} 个项目。
             </p>
+            {staticBuild && (
+              <p>
+                {candidate.preview.schemaVersion === 1
+                  ? "旧版备份没有时间记录和日程。恢复后这两个列表会清空。"
+                  : `包含 ${candidate.preview.timelineCount ?? 0} 条时间记录和 ${candidate.preview.eventCount ?? 0} 项日程。`}
+              </p>
+            )}
             <label className="confirm-restore">
               <input
                 type="checkbox"
@@ -138,11 +167,14 @@ export function DataPage() {
                 onChange={(event) => setConfirmed(event.target.checked)}
               />
               确认替换工作区中的全部任务和项目
+              {staticBuild && "、时间记录和日程"}
             </label>
             <button
+              className="icon-label"
               disabled={!confirmed || !!pending}
               onClick={() => void restore()}
             >
+              <Upload className="ui-icon" aria-hidden="true" />
               恢复并替换
             </button>
           </div>

@@ -11,6 +11,8 @@
     "preview": "vite preview --mode static"
   },
   "dependencies": {
+    "lucide-react": "1.88.0",
+    "lxgw-wenkai-screen-web": "1.530.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

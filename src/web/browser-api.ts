@@ -1,4 +1,4 @@
-import { backupFrom } from "../shared/backup-validation";
+import { browserBackup } from "./chronology-backup";
 import { beijingCalendar } from "../shared/calendar";
 import {
   homeSections,
@@ -6,7 +6,7 @@ import {
   type HomeSnapshot,
   type Project,
   type TaskSummary,
-  type WorkspaceBackup,
+  type ChronologyBackup,
 } from "../shared/contracts";
 import { HttpError } from "../shared/http-error";
 import {
@@ -313,21 +313,25 @@ export async function browserRequest(
           return fields as Omit<T, "version" | "generation">;
         };
         return {
-          schemaVersion: 1,
+          schemaVersion: 2,
           exportedAt: now.toISOString(),
           tasks: state.tasks.map(portable),
           projects: state.projects.map(portable),
-        } satisfies WorkspaceBackup;
+          timeline: state.timeline,
+          events: state.events,
+        } satisfies ChronologyBackup;
       }
       if (
         url.pathname === "/data/restore/preview" ||
         url.pathname === "/data/restore"
       ) {
-        const backup = backupFrom(body.backup);
+        const backup = browserBackup(body.backup);
         const counts = {
           schemaVersion: backup.schemaVersion,
           taskCount: backup.tasks.length,
           projectCount: backup.projects.length,
+          timelineCount: backup.timeline.length,
+          eventCount: backup.events.length,
         };
         if (url.pathname.endsWith("/preview"))
           return { ...counts, ...meta(state) };
@@ -343,6 +347,8 @@ export async function browserRequest(
           ...project,
           ...identity,
         }));
+        state.timeline = backup.timeline;
+        state.events = backup.events;
         state.creates = {};
         return { ...counts, ...meta(state) };
       }

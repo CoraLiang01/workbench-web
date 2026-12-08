@@ -1,3 +1,4 @@
+import type { CalendarEvent, TimelineRecord } from "../shared/chronology";
 import type { Project, TaskSummary } from "../shared/contracts";
 
 export interface Workspace {
@@ -5,6 +6,8 @@ export interface Workspace {
   generation: number;
   projects: Project[];
   tasks: TaskSummary[];
+  timeline: TimelineRecord[];
+  events: CalendarEvent[];
   creates: Record<string, string>;
 }
 
@@ -44,12 +47,15 @@ export async function withWorkspace<T>(
     let failure: unknown;
     request.onsuccess = () => {
       try {
-        const state: Workspace = request.result ?? {
+        const state: Workspace = {
+          timeline: [],
+          events: [],
           revision: 0,
           generation: 1,
           projects: [],
           tasks: [],
           creates: {},
+          ...request.result,
         };
         result = run(state);
         if (write) store.put(state, "current");

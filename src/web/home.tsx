@@ -1,4 +1,13 @@
-import { link } from "./routing";
+import {
+  ClipboardList,
+  Flag,
+  FolderOpen,
+  History,
+  LoaderCircle,
+  Plus,
+  Square,
+} from "lucide-react";
+import { link, staticBuild } from "./routing";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type {
   HomeSection,
@@ -11,6 +20,16 @@ import { ApiError, request, write } from "./api";
 import { ProjectRows } from "./projects";
 import { TaskDates, TaskMetadata, type TaskDraft } from "./tasks";
 import { ProjectSelect } from "./project-select";
+
+const longDate = new Intl.DateTimeFormat("zh-CN", {
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
+const weekday = new Intl.DateTimeFormat("zh-CN", {
+  weekday: "long",
+  timeZone: "UTC",
+});
 
 export function Home() {
   const [snapshot, setSnapshot] = useState<HomeSnapshot>();
@@ -177,7 +196,14 @@ export function Home() {
                 aria-disabled={pendingTask !== undefined}
                 onClick={(event) => void complete(task, event.currentTarget)}
               >
-                {pendingTask === task.id ? "…" : "□"}
+                {pendingTask === task.id ? (
+                  <LoaderCircle
+                    className="ui-icon pending-icon"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Square className="ui-icon" aria-hidden="true" />
+                )}
               </button>
             )}
             <div>
@@ -263,14 +289,34 @@ export function Home() {
 
   return (
     <>
-      {snapshot && (
-        <time className="calendar-day" dateTime={snapshot.today}>
-          {snapshot.today} · 北京时间
-        </time>
-      )}
+      {snapshot &&
+        (staticBuild ? (
+          <time
+            className="calendar-day home-date-banner"
+            dateTime={snapshot.today}
+          >
+            <strong>
+              {longDate.format(new Date(snapshot.today + "T00:00:00Z"))}
+            </strong>
+            <span>
+              {weekday.format(new Date(snapshot.today + "T00:00:00Z"))} ·
+              北京时间
+            </span>
+          </time>
+        ) : (
+          <time className="calendar-day" dateTime={snapshot.today}>
+            {snapshot.today} · 北京时间
+          </time>
+        ))}
       <div className="home-layout">
         <section className="panel home-main" aria-labelledby="today-heading">
-          <h1 id="today-heading" tabIndex={-1} ref={heading}>
+          <h1
+            className="icon-heading"
+            id="today-heading"
+            tabIndex={-1}
+            ref={heading}
+          >
+            <ClipboardList className="heading-icon" aria-hidden="true" />
             今日待办
           </h1>
           <form className="quick-add" onSubmit={(event) => void add(event)}>
@@ -290,7 +336,12 @@ export function Home() {
                 }}
               />
             </label>
-            <button disabled={saving || loading} type="submit">
+            <button
+              className="icon-label"
+              disabled={saving || loading}
+              type="submit"
+            >
+              <Plus className="ui-icon" aria-hidden="true" />
               添加任务
             </button>
             <details
@@ -371,7 +422,10 @@ export function Home() {
                 className="home-section"
                 aria-labelledby="earlier-heading"
               >
-                <h2 id="earlier-heading">此前未完成</h2>
+                <h2 className="icon-heading" id="earlier-heading">
+                  <History className="heading-icon" aria-hidden="true" />
+                  此前未完成
+                </h2>
                 {taskList(snapshot.earlierTasks, "暂无此前未完成的待办。")}
                 {more("earlierTasks")}
               </section>
@@ -388,7 +442,10 @@ export function Home() {
             className="panel home-side"
             aria-labelledby="deadlines-heading"
           >
-            <h2 id="deadlines-heading">截止事项</h2>
+            <h2 className="icon-heading" id="deadlines-heading">
+              <Flag className="heading-icon" aria-hidden="true" />
+              截止事项
+            </h2>
             <h3>已过期</h3>
             {taskList(snapshot.overdueTasks, "暂无已过期事项。")}
             {more("overdueTasks")}
@@ -399,7 +456,10 @@ export function Home() {
               className="home-section"
               aria-labelledby="project-overview"
             >
-              <h2 id="project-overview">项目概况</h2>
+              <h2 className="icon-heading" id="project-overview">
+                <FolderOpen className="heading-icon" aria-hidden="true" />
+                项目概况
+              </h2>
               <ProjectRows projects={snapshot.projects} />
               {more("projects")}
             </section>

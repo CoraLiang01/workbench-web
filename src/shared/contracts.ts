@@ -1,3 +1,5 @@
+import type { CalendarEvent, TimelineRecord } from "./chronology";
+
 export interface TaskSummary {
   id: string;
   title: string;
@@ -65,8 +67,19 @@ export interface WorkspaceBackup {
   projects: BackupProject[];
 }
 
+export interface ChronologyBackup extends Omit<
+  WorkspaceBackup,
+  "schemaVersion"
+> {
+  schemaVersion: 2;
+  timeline: TimelineRecord[];
+  events: CalendarEvent[];
+}
+
 export interface RestorePreview {
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
+  timelineCount?: number;
+  eventCount?: number;
   taskCount: number;
   projectCount: number;
   revision: number;
