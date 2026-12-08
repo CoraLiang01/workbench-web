@@ -35,7 +35,7 @@ export function ProjectSelect({
     void load();
   }, []);
   return (
-    <label>
+    <label className="project-select">
       项目
       <select
         name="projectId"
