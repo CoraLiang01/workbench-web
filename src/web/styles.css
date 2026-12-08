@@ -410,6 +410,26 @@ textarea {
   min-inline-size: 0;
   max-inline-size: 100%;
 }
+.project-select-control {
+  display: block;
+  position: relative;
+  min-inline-size: 0;
+}
+.project-select-control select {
+  appearance: none;
+  inline-size: 100%;
+  padding-inline-end: 44px;
+}
+.project-select-chevron {
+  position: absolute;
+  pointer-events: none;
+  inset-inline-end: 14px;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  inline-size: 16px;
+  block-size: 16px;
+  color: var(--muted);
+}
 .quick-fields > .project-select {
   margin-block-start: 18px;
   inline-size: min(100%, 20rem);
