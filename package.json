@@ -14,7 +14,8 @@
     "lucide-react": "1.88.0",
     "lxgw-wenkai-screen-web": "1.530.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@supabase/supabase-js": "2.120.0"
   },
   "devDependencies": {
     "vite": "8.4.1",

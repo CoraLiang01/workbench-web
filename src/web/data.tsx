@@ -7,6 +7,8 @@ import type {
   WorkspaceBackup,
 } from "../shared/contracts";
 import { ApiError, request, write } from "./api";
+import { cloudEnabled } from "./cloud-client";
+import { readLocalBackup } from "./local-backup";
 
 type Backup = WorkspaceBackup | ChronologyBackup;
 
@@ -111,8 +113,38 @@ export function DataPage() {
   return (
     <section className="panel">
       <h1>数据</h1>
-      {staticBuild && (
-        <p>数据保存在当前浏览器。换浏览器或设备前，请先下载备份。</p>
+      {staticBuild &&
+        (cloudEnabled ? (
+          <p>
+            数据保存在当前账号的云端工作区。手机和电脑登录同一账号后，可读取同一份数据。
+          </p>
+        ) : (
+          <p>数据保存在当前浏览器。换浏览器或设备前，请先下载备份。</p>
+        ))}
+      {cloudEnabled && (
+        <section className="home-section">
+          <h2>导入此浏览器原有数据</h2>
+          <p>
+            仅在这些本机记录属于你时导入。先预览并确认；导入会替换当前账号的云端工作区，不会清空本机原记录。
+          </p>
+          <button
+            disabled={!!pending}
+            onClick={async () => {
+              try {
+                const local = await readLocalBackup();
+                await preview(
+                  new File([JSON.stringify(local)], "local-workspace.json", {
+                    type: "application/json",
+                  }),
+                );
+              } catch {
+                setError("无法读取本机原有数据，请重试。");
+              }
+            }}
+          >
+            预览本机数据
+          </button>
+        </section>
       )}
       <section>
         <h2>导出数据</h2>
@@ -128,7 +160,12 @@ export function DataPage() {
       <section className="home-section">
         <h2>恢复数据</h2>
         <p>
-          恢复会替换当前{staticBuild ? "工作区的全部数据" : "任务和项目"}
+          恢复会替换当前
+          {cloudEnabled
+            ? "账号的云端工作区全部数据"
+            : staticBuild
+              ? "工作区的全部数据"
+              : "任务和项目"}
           。请先下载当前备份。
         </p>
         <label className="file-field">

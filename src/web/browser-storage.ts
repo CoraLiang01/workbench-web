@@ -31,7 +31,7 @@ function database() {
   return opening;
 }
 
-export async function withWorkspace<T>(
+export async function withLocalWorkspace<T>(
   write: boolean,
   run: (state: Workspace) => T,
 ) {
@@ -72,4 +72,14 @@ export async function withWorkspace<T>(
           new Error("Workspace transaction aborted"),
       );
   });
+}
+
+export async function withWorkspace<T>(
+  write: boolean,
+  run: (state: Workspace) => T,
+): Promise<T> {
+  const { cloudEnabled, cloudWorkspace } = await import("./cloud-client");
+  return cloudEnabled
+    ? cloudWorkspace(write, run)
+    : withLocalWorkspace(write, run);
 }

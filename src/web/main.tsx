@@ -18,6 +18,7 @@ import { ProjectPage } from "./projects";
 import { TaskPage } from "./tasks";
 import { Home } from "./home";
 import { ThemeMenu } from "./theme-menu";
+import { AccountGate, AccountMenu } from "./account";
 import "lxgw-wenkai-screen-web/lxgwwenkaigbscreen/result.css";
 import "./styles.css";
 import "./workbench-shell.css";
@@ -104,6 +105,7 @@ function App() {
               </details>
             )}
           </div>
+          {staticBuild && <AccountMenu />}
         </div>
       </header>
       <main className="workspace-width">
@@ -139,4 +141,12 @@ function App() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  staticBuild ? (
+    <AccountGate>
+      <App />
+    </AccountGate>
+  ) : (
+    <App />
+  ),
+);
