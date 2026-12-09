@@ -26,8 +26,8 @@
   color: var(--text);
   background: var(--canvas);
   font-family:
-    "Times New Roman", "Kaiti SC", "STKaiti", "KaiTi", "楷体",
-    "LXGW WenKai GB Screen", serif;
+    "LXGW WenKai GB Screen", "Kaiti SC", "STKaiti", "KaiTi", "楷体",
+    "Times New Roman", serif;
   font-size: 18px;
   line-height: 1.62;
 }
