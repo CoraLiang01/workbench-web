@@ -1,5 +1,5 @@
-import { Palette } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { Check, Palette } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { staticBuild } from "./routing";
 
 const themes = {
@@ -36,6 +36,24 @@ export function ThemeMenu() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
+  useEffect(() => {
+    function closeOutside(event: Event) {
+      if (
+        details.current?.open &&
+        event.target instanceof Node &&
+        !details.current.contains(event.target)
+      ) {
+        details.current.open = false;
+      }
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+    };
+  }, []);
+
   function close(restoreFocus = false) {
     if (details.current) details.current.open = false;
     if (restoreFocus) summary.current?.focus();
@@ -55,9 +73,6 @@ export function ThemeMenu() {
     <details
       className="theme-picker"
       ref={details}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) close();
-      }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && details.current?.open) {
           event.stopPropagation();
@@ -83,6 +98,9 @@ export function ThemeMenu() {
               aria-hidden="true"
             />
             {themes[value]}
+            {value === theme && (
+              <Check className="ui-icon theme-check" aria-hidden="true" />
+            )}
           </button>
         ))}
       </div>
